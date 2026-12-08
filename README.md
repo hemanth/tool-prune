@@ -67,8 +67,6 @@ const result = await router.dispatch('read ./package.json', {
 
 > **Experimental:** `tool-prune-mcp` and `openai/mcpfs` mounting support are experimental and evolving alongside `openai/mcpfs`.
 
-![mcpfs + tool-prune-mcp](examples/mcpfs/mcpfs-explainer.gif)
-
 `tool-prune-mcp` is a zero-dependency MCP JSON-RPC 2.0 proxy (stdio and optional Streamable HTTP) that sits in front of one or more upstream MCP servers. Instead of dumping every upstream tool into `tools/` when mounting with [`openai/mcpfs`](https://github.com/openai/mcpfs), it runs calibrated top-K selection and schema pruning for your task query while transparently forwarding `tools/call`, `resources/list`, `resources/read`, `prompts/list`, and `prompts/get` to the owning upstream server:
 
 ```bash

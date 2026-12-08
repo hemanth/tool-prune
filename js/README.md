@@ -58,8 +58,6 @@ const result = await router.dispatch('read ./package.json', {
 
 > **Experimental:** `tool-prune-mcp` and `openai/mcpfs` mounting support are experimental.
 
-![mcpfs + tool-prune-mcp](../examples/mcpfs/mcpfs-explainer.gif)
-
 Put `tool-prune-mcp` in front of one or more Streamable HTTP or `stdio://` MCP servers to expose only the calibrated top-K pruned tools (with compacted schemas) to [`openai/mcpfs`](https://github.com/openai/mcpfs) or any MCP client while transparently proxying `tools/call`, `resources/*`, and `prompts/*`:
 
 ```bash
