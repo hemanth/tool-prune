@@ -63,6 +63,36 @@ const result = await router.dispatch('read ./package.json', {
 });
 ```
 
+## MCP Pruning Proxy (`openai/mcpfs` & multi-server MCP) *(Experimental)*
+
+> **Experimental:** `tool-prune-mcp` and `openai/mcpfs` mounting support are experimental and evolving alongside `openai/mcpfs`.
+
+![mcpfs + tool-prune-mcp](examples/mcpfs/mcpfs-explainer.gif)
+
+`tool-prune-mcp` is a zero-dependency MCP JSON-RPC 2.0 proxy (stdio and optional Streamable HTTP) that sits in front of one or more upstream MCP servers. Instead of dumping every upstream tool into `tools/` when mounting with [`openai/mcpfs`](https://github.com/openai/mcpfs), it runs calibrated top-K selection and schema pruning for your task query while transparently forwarding `tools/call`, `resources/list`, `resources/read`, `prompts/list`, and `prompts/get` to the owning upstream server:
+
+```bash
+# Mount multiple MCP servers through tool-prune-mcp into mcpfs-fusefs (stdio)
+mcpfs-fusefs mount stdio:// /tmp/pruned-mcp -- \
+  npx tool-prune-mcp \
+    --query "inspect GitHub pull requests and run Postgres SQL queries" \
+    --top-k 5 \
+    --max-tokens 1500 \
+    --allow-retarget \
+    --upstream https://api.githubcopilot.com/mcp/ \
+    --upstream "stdio://npx -y @modelcontextprotocol/server-postgres postgresql://localhost/mydb"
+```
+
+Or run as a Streamable HTTP proxy (`POST /mcp`, `GET /health`):
+
+```bash
+npx tool-prune-mcp --http 8787 --query "database analytics" --top-k 5 \
+  --upstream https://server-a.example.com/mcp \
+  --upstream https://server-b.example.com/mcp
+```
+
+Pass `--allow-retarget` to expose a `retarget_query({ query, topK, maxTokens })` meta-tool so agents can refocus or preview pruned tools at runtime (emitting `notifications/tools/list_changed`). See [`examples/mcpfs/mount-pruned.sh`](examples/mcpfs/mount-pruned.sh) for a ready-to-run mount script, or import `createMcpProxy`, `serveStdio`, `serveHttp`, and `pruneToolSchema` directly from `tool-prune`.
+
 ## Pluggable engines
 
 Switch between offline 4-bit PolarQuant + QJL vector search, on-device decision models (`webml-kit`), or cloud System One:

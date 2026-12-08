@@ -154,6 +154,106 @@ export interface ToolPruneFn {
   autoSelectCandidates: typeof autoSelectCandidates;
 }
 
+export interface McpUpstreamSpecObject {
+  name?: string;
+  url?: string;
+  headers?: Record<string, string>;
+  command?: string;
+  args?: string[];
+  env?: Record<string, string>;
+  cwd?: string;
+  request?: (method: string, params?: any) => Promise<any>;
+  connect?: () => Promise<void>;
+  close?: () => Promise<void>;
+}
+
+export type McpUpstreamSpec = string | McpUpstreamSpecObject;
+
+export interface SchemaPruneOptions {
+  maxDescriptionLength?: number;
+  maxPropertyDescriptionLength?: number;
+  stripKeys?: string[];
+}
+
+export interface McpPruningProxyOptions {
+  upstreams: McpUpstreamSpec[];
+  query?: string;
+  topK?: number | 'auto';
+  maxTokens?: number | null;
+  allowEmpty?: boolean;
+  pruneSchemas?: boolean;
+  schemaPruneOptions?: SchemaPruneOptions;
+  allowRetarget?: boolean;
+  engine?: ToolPruneOptions['engine'];
+  apiKey?: string;
+  timeoutMs?: number;
+  onNotification?: (notification: Record<string, any>) => void;
+}
+
+export function estimateTokens(value: any): number;
+export function pruneToolSchema<T extends Record<string, any>>(tool: T, options?: SchemaPruneOptions): T;
+export function parseUpstreamSpec(spec: McpUpstreamSpec, index?: number): Record<string, any>;
+
+export class HttpMcpClient {
+  name: string;
+  url: string;
+  constructor(options: { name: string; url: string; headers?: Record<string, string>; timeoutMs?: number });
+  connect(): Promise<void>;
+  notify(method: string, params?: any): Promise<void>;
+  request(method: string, params?: any): Promise<any>;
+  close(): Promise<void>;
+}
+
+export class StdioMcpClient {
+  name: string;
+  command: string;
+  args: string[];
+  constructor(options: { name: string; command: string; args?: string[]; env?: Record<string, string>; cwd?: string; timeoutMs?: number });
+  connect(): Promise<void>;
+  notify(method: string, params?: any): void;
+  request(method: string, params?: any): Promise<any>;
+  close(): Promise<void>;
+}
+
+export class McpPruningProxy {
+  query: string;
+  topK: number | 'auto';
+  maxTokens: number | null;
+  allowRetarget: boolean;
+  constructor(options?: McpPruningProxyOptions);
+  connect(): Promise<void>;
+  refreshCatalog(): Promise<void>;
+  getPrunedTools(overrides?: { query?: string; topK?: number | 'auto'; maxTokens?: number | null }): Promise<any[]>;
+  listResources(): Promise<{ resources: any[] }>;
+  readResource(params: { uri: string }): Promise<any>;
+  listPrompts(): Promise<{ prompts: any[] }>;
+  getPrompt(params: { name: string; arguments?: Record<string, any> }): Promise<any>;
+  callTool(params: { name: string; arguments?: Record<string, any> }): Promise<any>;
+  handleJsonRpc(message: Record<string, any>): Promise<Record<string, any> | null>;
+  getStats(): Promise<{
+    upstreams: string[];
+    query: string;
+    topK: number | 'auto';
+    maxTokens: number | null;
+    totalUpstreamTools: number;
+    exposedToolCount: number;
+    upstreamTokens: number;
+    prunedTokens: number;
+    tokenReductionPct: number;
+  }>;
+  close(): Promise<void>;
+}
+
+export function createMcpProxy(options?: McpPruningProxyOptions): McpPruningProxy;
+export function serveStdio(
+  proxy: McpPruningProxy,
+  options?: { input?: NodeJS.ReadableStream; output?: NodeJS.WritableStream }
+): { rl: any; closed: Promise<void>; close: () => Promise<void> };
+export function serveHttp(
+  proxy: McpPruningProxy,
+  options?: { port?: number; host?: string; path?: string }
+): Promise<{ server: any; host: string; port: number; url: string; close: () => Promise<void> }>;
+
 declare const toolPrune: ToolPruneFn;
 export { toolPrune };
 export default toolPrune;

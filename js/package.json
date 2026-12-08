@@ -5,13 +5,21 @@
   "type": "module",
   "main": "index.js",
   "types": "index.d.ts",
+  "bin": {
+    "tool-prune-mcp": "./bin/tool-prune-mcp.js"
+  },
   "exports": {
     ".": {
       "types": "./index.d.ts",
       "default": "./index.js"
+    },
+    "./mcp-proxy": {
+      "types": "./index.d.ts",
+      "default": "./lib/mcp-proxy.js"
     }
   },
   "files": [
+    "bin/",
     "lib/",
     "index.js",
     "index.d.ts",
@@ -19,7 +27,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/index.test.js",
+    "test": "node --test test/*.test.js",
     "demo": "node examples/quickstart.js",
     "playground": "node ../serve-playground.mjs"
   },

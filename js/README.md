@@ -54,6 +54,47 @@ const result = await router.dispatch('read ./package.json', {
 });
 ```
 
+## MCP Pruning Proxy (`tool-prune-mcp`) *(Experimental)*
+
+> **Experimental:** `tool-prune-mcp` and `openai/mcpfs` mounting support are experimental.
+
+![mcpfs + tool-prune-mcp](../examples/mcpfs/mcpfs-explainer.gif)
+
+Put `tool-prune-mcp` in front of one or more Streamable HTTP or `stdio://` MCP servers to expose only the calibrated top-K pruned tools (with compacted schemas) to [`openai/mcpfs`](https://github.com/openai/mcpfs) or any MCP client while transparently proxying `tools/call`, `resources/*`, and `prompts/*`:
+
+```bash
+# Direct stdio mount with openai/mcpfs
+mcpfs-fusefs mount stdio:// /tmp/pruned-mcp -- \
+  npx tool-prune-mcp \
+    --query "inspect GitHub pull requests and run SQL queries" \
+    --top-k 5 \
+    --max-tokens 1500 \
+    --allow-retarget \
+    --upstream https://api.githubcopilot.com/mcp/ \
+    --upstream "stdio://npx -y @modelcontextprotocol/server-postgres postgresql://localhost/mydb"
+
+# Optional Streamable HTTP mode (POST /mcp, GET /health)
+npx tool-prune-mcp --http 8787 --query "database analytics" --top-k 5 \
+  --upstream https://server-a.example.com/mcp
+```
+
+Programmatic usage:
+
+```js
+import { createMcpProxy, serveStdio, serveHttp } from 'tool-prune';
+
+const proxy = createMcpProxy({
+  upstreams: ['https://server-a.example.com/mcp', 'stdio://node local-mcp.js'],
+  query: 'list open pull requests',
+  topK: 5,
+  maxTokens: 1500,
+  allowRetarget: true
+});
+
+await serveHttp(proxy, { port: 8787 });
+// or: serveStdio(proxy);
+```
+
 ## Pluggable engines
 
 ```js
