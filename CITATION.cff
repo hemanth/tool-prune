@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Tool-Prune in your research or software, please cite the arXiv paper below."
+type: software
+title: "Tool-Prune: Calibrated Schema Pruning, Sub-Millisecond Offline Quantized Retrieval, and Confidence-Gated Tool Routing for AI Agents"
+authors:
+  - family-names: "HM"
+    given-names: "Hemanth"
+repository-code: "https://github.com/hemanth/tool-prune"
+url: "https://arxiv.org/abs/2612.12523"
+date-released: "2026-12-08"
+preferred-citation:
+  type: article
+  title: "Tool-Prune: Calibrated Schema Pruning, Sub-Millisecond Offline Quantized Retrieval, and Confidence-Gated Tool Routing for AI Agents"
+  authors:
+    - family-names: "HM"
+      given-names: "Hemanth"
+  year: 2026
+  journal: "arXiv preprint arXiv:2612.12523"
+  doi: "10.48550/arXiv.2612.12523"
+  url: "https://arxiv.org/abs/2612.12523"

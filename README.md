@@ -1,5 +1,7 @@
 # tool-prune
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.12523-b31b1b.svg)](https://arxiv.org/abs/2612.12523)
+
 Calibrated tool selection and schema pruning for AI agents. Zero-dependency offline TurboQuant, on-device WebGPU/WASM engines, or TypeSafe System One.
 
 [**Live Interactive Playground →**](https://hemanth.github.io/tool-prune/)
@@ -169,3 +171,21 @@ node bench/run_codemode_eval.mjs --models claude-haiku-5-5,claude-sonnet-5-5,cla
 ## License
 
 MIT © [Hemanth.HM](https://h3manth.com)
+
+## Citation
+
+If you use **Tool-Prune** in your research, please cite:
+
+```bibtex
+@article{hemanth2026toolprune,
+  title={Tool-Prune: Calibrated Schema Pruning, Sub-Millisecond Offline Quantized Retrieval, and Confidence-Gated Tool Routing for AI Agents},
+  author={Hemanth HM},
+  journal={arXiv preprint arXiv:2612.12523},
+  year={2026},
+  eprint={2612.12523},
+  archivePrefix={arXiv},
+  primaryClass={cs.AI},
+  doi={10.48550/arXiv.2612.12523},
+  url={https://arxiv.org/abs/2612.12523}
+}
+```
